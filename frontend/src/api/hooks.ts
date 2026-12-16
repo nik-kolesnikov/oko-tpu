@@ -38,7 +38,12 @@ export function useLogout() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api<void>('POST', '/auth/logout'),
-    onSettled: () => qc.clear(),
+    onSuccess: () => {
+      // Одного clear() мало: активный useCurrentUser продолжает показывать прежнего пользователя.
+      // Перезагружаем приложение, чтобы /auth/me вернул 401 и панель показала страницу входа.
+      qc.clear();
+      window.location.replace('/');
+    },
   });
 }
 
