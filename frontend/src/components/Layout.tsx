@@ -4,6 +4,7 @@ import { IconChevronDown, IconLogout } from '@tabler/icons-react';
 import { Link } from 'react-router';
 import type { CurrentUser } from '../api/types';
 import { useLogout } from '../api/hooks';
+import { notifyError } from './notify';
 
 export function Layout({ user, children }: { user: CurrentUser; children: ReactNode }) {
   const logout = useLogout();
@@ -31,7 +32,11 @@ export function Layout({ user, children }: { user: CurrentUser; children: ReactN
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>{user.login}</Menu.Label>
-                <Menu.Item leftSection={<IconLogout size={14} />} onClick={() => logout.mutate()}>Выйти</Menu.Item>
+                <Menu.Item
+                  leftSection={<IconLogout size={14} />}
+                  disabled={logout.isPending}
+                  onClick={() => logout.mutate(undefined, { onError: (err) => notifyError(err, 'Не удалось выйти') })}
+                >Выйти</Menu.Item>
               </Menu.Dropdown>
             </Menu>
           </Group>

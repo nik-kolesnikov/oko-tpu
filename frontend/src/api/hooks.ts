@@ -35,10 +35,12 @@ export const useCurrentUser = () =>
   useQuery({ queryKey: qk.me, queryFn: () => api<CurrentUser>('GET', '/auth/me'), retry: false, staleTime: 5 * 60_000 });
 
 export function useLogout() {
-  const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api<void>('POST', '/auth/logout'),
-    onSettled: () => qc.clear(),
+    // Одного clear() кэша мало: активный useCurrentUser продолжает показывать прежнего пользователя.
+    // Перезагружаем страницу, чтобы /auth/me вернул 401 и панель показала экран входа.
+    // reload(), а не переход на /: сохраняем текущий маршрут, куда вернёмся после повторного входа.
+    onSuccess: () => window.location.reload(),
   });
 }
 
