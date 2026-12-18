@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="ОКО ТПУ — критический путь (API)" tests="17" time="0.353">
+  <testsuite name="1. Без входа (запускать первым, cookie пустые) / auth/me без сессии → 401" id="a62ea20e-7ab5-4bff-a972-5de8d7b9f12e" timestamp="2026-12-18T10:45:57.251Z" tests="4" failures="0" errors="0" time="0.029">
+    <testcase name="HTTP 401" time="0.029" classname="1CookieAuthMe401"/>
+    <testcase name="код ошибки UNAUTHORIZED" time="0.029" classname="1CookieAuthMe401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.029" classname="1CookieAuthMe401"/>
+    <testcase name="нет заголовка WWW-Authenticate с Basic" time="0.029" classname="1CookieAuthMe401"/>
+  </testsuite>
+  <testsuite name="2. Вход администратора по паролю / GET форма входа" id="e2b7bf2c-963d-4fe4-ab62-a697330ef062" timestamp="2026-12-18T10:45:57.251Z" tests="5" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 200 (404 = вход по паролю выключен: не заданы OKO_ADMIN_LOGIN/PASSWORD)" time="0.007" classname="2Get"/>
+    <testcase name="это форма входа админа" time="0.007" classname="2Get"/>
+    <testcase name="Cache-Control: no-store" time="0.007" classname="2Get"/>
+    <testcase name="есть Content-Security-Policy" time="0.007" classname="2Get"/>
+    <testcase name="в форме есть скрытое поле _csrf" time="0.007" classname="2Get"/>
+  </testsuite>
+  <testsuite name="2. Вход администратора по паролю / POST верный пароль → 302 и сессия" id="1ecbb32e-90bc-445e-9e0f-29fcfc112c58" timestamp="2026-12-18T10:45:57.251Z" tests="4" failures="0" errors="0" time="0.017">
+    <testcase name="HTTP 302" time="0.017" classname="2Post302"/>
+    <testcase name="редирект на относительный путь" time="0.017" classname="2Post302"/>
+    <testcase name="выдана cookie OKO_SESSION" time="0.017" classname="2Post302"/>
+    <testcase name="OKO_SESSION: HttpOnly и SameSite=Lax" time="0.017" classname="2Post302"/>
+  </testsuite>
+  <testsuite name="2. Вход администратора по паролю / GET /auth/me → админ" id="43702099-d00c-4620-9a53-0186b4ecdb4f" timestamp="2026-12-18T10:45:57.251Z" tests="5" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 200" time="0.012" classname="2GetAuthMe"/>
+    <testcase name="isAdmin = true" time="0.012" classname="2GetAuthMe"/>
+    <testcase name="login совпадает" time="0.012" classname="2GetAuthMe"/>
+    <testcase name="пароль и хэши не отдаются" time="0.012" classname="2GetAuthMe"/>
+    <testcase name="выставлена cookie XSRF-TOKEN" time="0.012" classname="2GetAuthMe"/>
+  </testsuite>
+  <testsuite name="3. Продукты / Создать продукт → 201" id="f7aaf04d-17a7-49f7-b3f4-ef6794a9887b" timestamp="2026-12-18T10:45:57.251Z" tests="3" failures="0" errors="0" time="0.041">
+    <testcase name="HTTP 201" time="0.041" classname="3201"/>
+    <testcase name="есть id, статус active, владелец — создатель" time="0.041" classname="3201"/>
+    <testcase name="ключи при создании НЕ выпускаются" time="0.041" classname="3201"/>
+  </testsuite>
+  <testsuite name="3. Продукты / Получить продукт" id="470a3a88-feb5-4b0d-a085-ba3860b8bd05" timestamp="2026-12-18T10:45:57.251Z" tests="2" failures="0" errors="0" time="0.022">
+    <testcase name="HTTP 200" time="0.022" classname="3"/>
+    <testcase name="id совпадает" time="0.022" classname="3"/>
+  </testsuite>
+  <testsuite name="4. Ключи API / Выпустить публичный ключ → 201, ключ виден один раз" id="686f7519-423e-460b-a4df-65758efc7f1b" timestamp="2026-12-18T10:45:57.251Z" tests="3" failures="0" errors="0" time="0.029">
+    <testcase name="HTTP 201" time="0.029" classname="4Api201"/>
+    <testcase name="полный ключ pk_… достаточно длинный (≥256 бит)" time="0.029" classname="4Api201"/>
+    <testcase name="keyPrefix — начало ключа, не весь ключ" time="0.029" classname="4Api201"/>
+  </testsuite>
+  <testsuite name="4. Ключи API / Выпустить секретный ключ → 201" id="381a2e29-8e1b-4ef3-874b-05976db7b2db" timestamp="2026-12-18T10:45:57.251Z" tests="2" failures="0" errors="0" time="0.027">
+    <testcase name="HTTP 201" time="0.027" classname="4Api201"/>
+    <testcase name="ключ sk_…" time="0.027" classname="4Api201"/>
+  </testsuite>
+  <testsuite name="5. Разрешённые сайты и настройки виджета / Задать сайты: нормализация регистра и порта → 200" id="5e624000-5895-426b-8c0a-910d907be02e" timestamp="2026-12-18T10:45:57.251Z" tests="3" failures="0" errors="0" time="0.030">
+    <testcase name="HTTP 200" time="0.030" classname="5200"/>
+    <testcase name="https://LK.tpu.ru:443 → https://lk.tpu.ru" time="0.030" classname="5200"/>
+    <testcase name="localhost:5500 сохранён с портом" time="0.030" classname="5200"/>
+  </testsuite>
+  <testsuite name="6. Виджет: публичные эндпоинты / frame: публичный ключ → 200 HTML, no-store, CSP frame-ancestors" id="8a131b19-6a03-4078-88a6-c0b57449d69f" timestamp="2026-12-18T10:45:57.251Z" tests="6" failures="0" errors="0" time="0.019">
+    <testcase name="HTTP 200" time="0.019" classname="6Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="text/html" time="0.019" classname="6Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="Cache-Control: no-store" time="0.019" classname="6Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="frame-ancestors содержит сайты продукта" time="0.019" classname="6Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="script-src 'self' (нет unsafe-inline для скриптов)" time="0.019" classname="6Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="в HTML нет секретного ключа" time="0.019" classname="6Frame200HtmlNoStoreCspFrameAncestors"/>
+  </testsuite>
+  <testsuite name="7. Приём оценок / Виджет: оценка из iframe (Origin = публичный адрес ОКО) → 201" id="a6695005-ff99-4f0f-b6b5-a74ab5f8d6a9" timestamp="2026-12-18T10:45:57.251Z" tests="2" failures="0" errors="0" time="0.025">
+    <testcase name="HTTP 201" time="0.025" classname="7IframeOrigin201"/>
+    <testcase name="ответ {id} — число" time="0.025" classname="7IframeOrigin201"/>
+  </testsuite>
+  <testsuite name="8. Статистика и дашборд (сверка с отправленным) / Сводка за всё время: count, среднее, индекс, гистограмма = посчитанному по отправленным" id="57f3921f-f64e-47ad-b2a1-9b4d4196b998" timestamp="2026-12-18T10:45:57.251Z" tests="9" failures="0" errors="0" time="0.015">
+    <testcase name="HTTP 200" time="0.015" classname="8Count"/>
+    <testcase name="count = число принятых оценок (1)" time="0.015" classname="8Count"/>
+    <testcase name="среднее = 2 (округление до 1 знака)" time="0.015" classname="8Count"/>
+    <testcase name="индекс = (4–5) − (1–2) в % от n = -100" time="0.015" classname="8Count"/>
+    <testcase name="lowSample = n &lt; 20" time="0.015" classname="8Count"/>
+    <testcase name="гистограмма всегда из 5 элементов 1..5" time="0.015" classname="8Count"/>
+    <testcase name="гистограмма совпадает с отправленным" time="0.015" classname="8Count"/>
+    <testcase name="сумма гистограммы = count" time="0.015" classname="8Count"/>
+    <testcase name="индекс в диапазоне −100…100" time="0.015" classname="8Count"/>
+  </testsuite>
+  <testsuite name="8. Статистика и дашборд (сверка с отправленным) / Отзывы: отправленная оценка вернулась в ленте" id="14d2efe0-df3e-465b-8d2e-3c3bb25d4844" timestamp="2026-12-18T10:45:57.251Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="HTTP 200" time="0.021" classname="8"/>
+    <testcase name="В ленте видна оценка из виджета с исходным комментарием" time="0.021" classname="8"/>
+  </testsuite>
+  <testsuite name="9. Пауза и архивация / Архивировать продукт (админ) → 204" id="c9649584-422e-49d3-b3e6-ebfc543b64e3" timestamp="2026-12-18T10:45:57.251Z" tests="1" failures="0" errors="0" time="0.030">
+    <testcase name="HTTP 204" time="0.030" classname="9204"/>
+  </testsuite>
+  <testsuite name="9. Пауза и архивация / Архивный продукт читается, статус archived" id="3a386069-84eb-44a9-9f32-ead59b33c74c" timestamp="2026-12-18T10:45:57.251Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 200" time="0.014" classname="9Archived"/>
+    <testcase name="archived" time="0.014" classname="9Archived"/>
+  </testsuite>
+  <testsuite name="10. Уборка и выход / Выйти → 204" id="0455e442-4d83-4db4-a4af-cf5919dfce32" timestamp="2026-12-18T10:45:57.251Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 204" time="0.009" classname="10204"/>
+  </testsuite>
+  <testsuite name="10. Уборка и выход / После выхода /auth/me → 401" id="68451d75-980c-408e-87e0-04fa176c462f" timestamp="2026-12-18T10:45:57.251Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 401" time="0.006" classname="10AuthMe401"/>
+    <testcase name="код ошибки UNAUTHORIZED" time="0.006" classname="10AuthMe401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.006" classname="10AuthMe401"/>
+  </testsuite>
+</testsuites>

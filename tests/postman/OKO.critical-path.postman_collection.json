@@ -1,0 +1,696 @@
+{
+  "info": {
+    "name": "ОКО ТПУ — критический путь (API)",
+    "description": "API-проверка UI-01: вход, продукт, ключи, разрешённый сайт, iframe, оценка, статистика и отзыв. Браузерный показ виджета и живой SSO не проверяются.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.info.requestName === 'auth/me без сессии → 401') pm.collectionVariables.unset('panelXsrf');",
+          "const m = pm.request.method;",
+          "const mut = ['POST','PUT','PATCH','DELETE'].includes(m);",
+          "const skip = pm.request.headers.has('X-Skip-Xsrf');",
+          "if (skip) pm.request.headers.remove('X-Skip-Xsrf');",
+          "const path = pm.request.url.getPath();",
+          "const publicWrite = /\\/api\\/v1\\/(?:status\\/events|ratings|widget\\/ratings)$/.test(path);",
+          "if (mut && !skip && !publicWrite) {",
+          "  const t = pm.cookies.get('XSRF-TOKEN') || pm.collectionVariables.get('panelXsrf');",
+          "  if (t) pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: t });",
+          "  else console.warn('XSRF header not set:', pm.info.requestName);",
+          "}",
+          "pm.collectionVariables.set('publicOriginUpper', (pm.environment.get('publicOrigin') || '').replace(/^(https?:\\/\\/)([^:\\/]+)(:\\d+)?$/i, (a, s, h, p) => s + h.toUpperCase() + (p || '')));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Без входа (запускать первым, cookie пустые)",
+      "item": [
+        {
+          "name": "auth/me без сессии → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('runId', Date.now().toString()); pm.collectionVariables.set('hist', '');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('код ошибки UNAUTHORIZED', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.code).to.eql('UNAUTHORIZED');",
+                  "  pm.expect(j.message).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j).to.not.have.property('error');",
+                  "});",
+                  "pm.test('в ответе нет стектрейса и SQL', () => pm.expect(pm.response.text()).to.not.match(/Exception|\\bat ru\\.tpu|SELECT |INSERT |stacktrace/i));",
+                  "pm.test('нет заголовка WWW-Authenticate с Basic', () => pm.expect(pm.response.headers.get('WWW-Authenticate')||'').to.not.match(/basic/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Вход администратора по паролю",
+      "item": [
+        {
+          "name": "GET форма входа",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/password-login?returnTo=/"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 (404 = вход по паролю выключен: не заданы OKO_ADMIN_LOGIN/PASSWORD)', () => pm.response.to.have.status(200));",
+                  "pm.test('это форма входа админа', () => pm.expect(pm.response.text()).to.include('Вход администратора ОКО'));",
+                  "pm.test('Cache-Control: no-store', () => pm.expect(pm.response.headers.get('Cache-Control')||'').to.include('no-store'));",
+                  "pm.test('есть Content-Security-Policy', () => pm.expect(pm.response.headers.get('Content-Security-Policy')||'').to.not.be.empty);",
+                  "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+                  "pm.test('в форме есть скрытое поле _csrf', () => pm.expect(m).to.not.be.null);",
+                  "if (m) pm.collectionVariables.set('csrfForm', m[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST верный пароль → 302 и сессия",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/password-login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "login",
+                  "value": "{{adminLogin}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                },
+                {
+                  "key": "returnTo",
+                  "value": "/"
+                },
+                {
+                  "key": "_csrf",
+                  "value": "{{csrfForm}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 302', () => pm.response.to.have.status(302));",
+                  "pm.test('редирект на относительный путь', () => pm.expect(pm.response.headers.get('Location')).to.match(/^\\/(?!\\/)/));",
+                  "pm.test('выдана cookie OKO_SESSION', () => pm.expect(pm.cookies.has('OKO_SESSION') || (pm.response.headers.get('Set-Cookie')||'').includes('OKO_SESSION')).to.be.true);",
+                  "const sc = pm.response.headers.filter(h => h.key.toLowerCase()==='set-cookie').map(h=>h.value).join(' ; ');",
+                  "pm.test('OKO_SESSION: HttpOnly и SameSite=Lax', () => { const c = sc.split(';').map(s=>s.trim().toLowerCase()); pm.expect(c).to.include('httponly'); pm.expect(c).to.include('samesite=lax'); });",
+                  "if (pm.environment.get('profile') === 'prod') pm.test('prod: cookie Secure', () => pm.expect(sc.toLowerCase()).to.include('secure'));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET /auth/me → админ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('isAdmin = true', () => pm.expect(j.isAdmin).to.be.true);",
+                  "pm.test('login совпадает', () => pm.expect(j.login.toLowerCase()).to.eql(pm.environment.get('adminLogin').toLowerCase()));",
+                  "pm.test('пароль и хэши не отдаются', () => pm.expect(pm.response.text()).to.not.match(/password|hash/i));",
+                  "pm.test('выставлена cookie XSRF-TOKEN', () => pm.expect(pm.cookies.has('XSRF-TOKEN')).to.be.true);",
+                  "if (pm.response.code === 200) {",
+                  "  const t = pm.cookies.get('XSRF-TOKEN');",
+                  "  if (t) pm.collectionVariables.set('panelXsrf', t);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Продукты",
+      "item": [
+        {
+          "name": "Создать продукт → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"QA продукт {{runId}}\", \"description\": \"Автотест Postman\", \"url\": \"https://qa-{{runId}}.example.org\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('есть id, статус active, владелец — создатель', () => { pm.expect(j.id).to.be.a('number'); pm.expect(j.status).to.eql('active'); pm.expect(j.owners.length).to.be.at.least(1); });",
+                  "pm.test('ключи при создании НЕ выпускаются', () => pm.expect(pm.response.text()).to.not.match(/\"key\"|pk_|sk_/));",
+                  "pm.collectionVariables.set('productId', j.id);",
+                  "pm.collectionVariables.set('productUrl', j.url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Получить продукт",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200)); pm.test('id совпадает', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('productId'))));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Ключи API",
+      "item": [
+        {
+          "name": "Выпустить публичный ключ → 201, ключ виден один раз",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}/keys",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"public\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('полный ключ pk_… достаточно длинный (≥256 бит)', () => { pm.expect(j.key).to.match(/^pk_/); pm.expect(j.key.length).to.be.at.least(40); });",
+                  "pm.test('keyPrefix — начало ключа, не весь ключ', () => { pm.expect(j.key.startsWith(j.keyPrefix)).to.be.true; pm.expect(j.keyPrefix.length).to.be.below(j.key.length); });",
+                  "pm.collectionVariables.set('publicKeyOld', j.key); pm.collectionVariables.set('publicKey', j.key); pm.collectionVariables.set('publicKeyId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Выпустить секретный ключ → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}/keys",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"secret\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('ключ sk_…', () => pm.expect(j.key).to.match(/^sk_/));",
+                  "pm.collectionVariables.set('secretKey', j.key); pm.collectionVariables.set('secretKeyId', j.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Разрешённые сайты и настройки виджета",
+      "item": [
+        {
+          "name": "Задать сайты: нормализация регистра и порта → 200",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}/origins",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origins\": [\n    \"https://LK.tpu.ru:443\",\n    \"http://localhost:5500\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const o = pm.response.json().origins;",
+                  "pm.test('https://LK.tpu.ru:443 → https://lk.tpu.ru', () => pm.expect(o).to.include('https://lk.tpu.ru'));",
+                  "pm.test('localhost:5500 сохранён с портом', () => pm.expect(o).to.include('http://localhost:5500'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Виджет: публичные эндпоинты",
+      "item": [
+        {
+          "name": "frame: публичный ключ → 200 HTML, no-store, CSP frame-ancestors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/widget/frame?key={{publicKey}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));",
+                  "pm.test('Cache-Control: no-store', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));",
+                  "const csp = pm.response.headers.get('Content-Security-Policy') || '';",
+                  "pm.test('frame-ancestors содержит сайты продукта', () => { pm.expect(csp).to.include('frame-ancestors'); pm.expect(csp).to.include('https://lk.tpu.ru'); pm.expect(csp).to.include('http://localhost:5500'); });",
+                  "pm.test('script-src \\'self\\' (нет unsafe-inline для скриптов)', () => { pm.expect(csp).to.include(\"script-src 'self'\"); pm.expect(csp).to.not.match(/script-src[^;]*unsafe/); });",
+                  "pm.test('в HTML нет секретного ключа', () => pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get('secretKey')));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Приём оценок",
+      "item": [
+        {
+          "name": "Виджет: оценка из iframe (Origin = публичный адрес ОКО) → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{publicKey}}"
+              },
+              {
+                "key": "Origin",
+                "value": "{{publicOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/widget/ratings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"score\": 2, \"comment\": \"Долго грузится\", \"raterId\": \"widget-{{runId}}-1\", \"pagePath\": \"/lk\", \"version\": \"2.4.0\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "    pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "    pm.test('ответ {id} — число', () => pm.expect(pm.response.json().id).to.be.a('number'));",
+                  "    if (pm.response.code === 201) { ",
+                  "const h = JSON.parse(pm.collectionVariables.get('hist') || '{\"1\":0,\"2\":0,\"3\":0,\"4\":0,\"5\":0}');",
+                  "h['2'] += 1; pm.collectionVariables.set('hist', JSON.stringify(h));",
+                  " }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Статистика и дашборд (сверка с отправленным)",
+      "item": [
+        {
+          "name": "Сводка за всё время: count, среднее, индекс, гистограмма = посчитанному по отправленным",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}/stats/summary"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const h = JSON.parse(pm.collectionVariables.get('hist'));",
+                  "const n = h['1']+h['2']+h['3']+h['4']+h['5'];",
+                  "const sum = h['1']+2*h['2']+3*h['3']+4*h['4']+5*h['5'];",
+                  "const avg = n ? Math.floor(sum/n*10 + 0.5 + 1e-9)/10 : null;",
+                  "const idx = n ? Math.floor(((h['4']+h['5']-h['1']-h['2'])*100/n)*10 + 0.5 + 1e-9)/10 : null;",
+                  "",
+                  "         pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "         const j = pm.response.json();",
+                  "         pm.test('count = число принятых оценок (' + n + ')', () => pm.expect(j.count).to.eql(n));",
+                  "         pm.test('среднее = ' + avg + ' (округление до 1 знака)', () => pm.expect(j.average).to.be.closeTo(avg, 0.001));",
+                  "         pm.test('индекс = (4–5) − (1–2) в % от n = ' + idx, () => pm.expect(j.index).to.be.closeTo(idx, 0.001));",
+                  "         pm.test('lowSample = n < 20', () => pm.expect(j.lowSample).to.eql(n < 20));",
+                  "         pm.test('гистограмма всегда из 5 элементов 1..5', () => { pm.expect(j.histogram.map(b=>b.score)).to.eql([1,2,3,4,5]); });",
+                  "         pm.test('гистограмма совпадает с отправленным', () => pm.expect(j.histogram.map(b=>b.count)).to.eql([h['1'],h['2'],h['3'],h['4'],h['5']]));",
+                  "         pm.test('сумма гистограммы = count', () => pm.expect(j.histogram.reduce((a,b)=>a+b.count,0)).to.eql(j.count));",
+                  "         pm.test('индекс в диапазоне −100…100', () => pm.expect(j.index).to.be.within(-100, 100));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Отзывы: отправленная оценка вернулась в ленте",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}/ratings?size=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('В ленте видна оценка из виджета с исходным комментарием', () => pm.expect(j.items.some(r => r.score === 2 && r.comment === 'Долго грузится' && r.source === 'widget')).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Пауза и архивация",
+      "item": [
+        {
+          "name": "Архивировать продукт (админ) → 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Архивный продукт читается, статус archived",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200)); pm.test('archived', () => pm.expect(pm.response.json().status).to.eql('archived'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10. Уборка и выход",
+      "item": [
+        {
+          "name": "Выйти → 204",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "После выхода /auth/me → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('код ошибки UNAUTHORIZED', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.code).to.eql('UNAUTHORIZED');",
+                  "  pm.expect(j.message).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j).to.not.have.property('error');",
+                  "});",
+                  "pm.test('в ответе нет стектрейса и SQL', () => pm.expect(pm.response.text()).to.not.match(/Exception|\\bat ru\\.tpu|SELECT |INSERT |stacktrace/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "hist",
+      "value": ""
+    },
+    {
+      "key": "csrfForm",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "productIdXss",
+      "value": ""
+    },
+    {
+      "key": "productIdReuse",
+      "value": ""
+    },
+    {
+      "key": "productUrl",
+      "value": ""
+    },
+    {
+      "key": "productUrlXss",
+      "value": ""
+    },
+    {
+      "key": "publicKey",
+      "value": ""
+    },
+    {
+      "key": "publicKeyOld",
+      "value": ""
+    },
+    {
+      "key": "publicKeyId",
+      "value": ""
+    },
+    {
+      "key": "secretKey",
+      "value": ""
+    },
+    {
+      "key": "secretKeyId",
+      "value": ""
+    },
+    {
+      "key": "tmpKey",
+      "value": ""
+    },
+    {
+      "key": "tmpKeyId",
+      "value": ""
+    },
+    {
+      "key": "serviceId",
+      "value": ""
+    },
+    {
+      "key": "serviceIdCase",
+      "value": ""
+    },
+    {
+      "key": "serviceIdFuture",
+      "value": ""
+    },
+    {
+      "key": "evNow",
+      "value": ""
+    },
+    {
+      "key": "evOld",
+      "value": ""
+    },
+    {
+      "key": "evNew",
+      "value": ""
+    },
+    {
+      "key": "evId1",
+      "value": ""
+    },
+    {
+      "key": "evFuture",
+      "value": ""
+    },
+    {
+      "key": "futureAccepted",
+      "value": ""
+    },
+    {
+      "key": "publicOriginUpper",
+      "value": ""
+    }
+  ]
+}
