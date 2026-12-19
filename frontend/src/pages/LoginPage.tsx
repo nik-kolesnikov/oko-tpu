@@ -1,8 +1,6 @@
 import { Button, Card, Center, Stack, Text, Title } from '@mantine/core';
 import { startLogin } from '../api/hooks';
 
-// Вход только через SSO ТПУ: логин и пароль пользователь вводит на странице ТПУ, мы их не видим.
-// Пока доступа к SSO нет, backend (и мок) показывает заглушку выбора пользователя.
 export function LoginPage() {
   return (
     <Center h="100vh" p="md">
