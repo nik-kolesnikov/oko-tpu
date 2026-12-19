@@ -6,9 +6,9 @@ import {
 } from '@mantine/core';
 import { IconChevronDown, IconChevronRight, IconPlus, IconSearch } from '@tabler/icons-react';
 import { Link, useNavigate } from 'react-router';
-import { useCurrentUser, useDashboard, useProducts, useServices } from '../api/hooks';
+import { useCurrentUser, useDashboard } from '../api/hooks';
 import type { DashboardProduct } from '../api/types';
-import { EmptyState, ErrorState, isNotImplemented, LoadingState } from '../components/States';
+import { EmptyState, ErrorState, LoadingState } from '../components/States';
 import { HealthDot, RatingValue } from '../components/Indicators';
 import { formatAverage, formatMs, shares } from '../lib/format';
 
@@ -57,7 +57,6 @@ export function DashboardPage() {
   }, [dashboard.data]);
 
   if (dashboard.isPending) return <LoadingState />;
-  if (dashboard.error && isNotImplemented(dashboard.error)) return <ProductListFallback isAdmin={!!me.data?.isAdmin} />;
   if (dashboard.error) return <ErrorState error={dashboard.error} onRetry={() => dashboard.refetch()} />;
 
   const days = dashboard.data.ratingPeriodDays;
@@ -174,71 +173,5 @@ function ProductRows({ product: p, open, onToggle, onOpen }: {
         </Table.Tr>
       ))}
     </Fragment>
-  );
-}
-
-
-/**
- * Пока backend не отдаёт GET /dashboard (v1), показываем список продуктов из GET /products
- * и статусы сервисов из GET /products/{id}/services. Оценок здесь нет — они придут с /dashboard.
- */
-function ProductListFallback({ isAdmin }: { isAdmin: boolean }) {
-  const products = useProducts({ status: ['active', 'paused'], size: 100 });
-  const navigate = useNavigate();
-
-  return (
-    <>
-      <Group justify="space-between" align="flex-end" mb="md">
-        <div>
-          <Title order={2}>{isAdmin ? 'Все продукты' : 'Мои продукты'}</Title>
-          <Text c="dimmed" size="sm">Сводка с оценками появится, когда backend добавит GET /dashboard. Пока — список продуктов и статусы сервисов.</Text>
-        </div>
-        <Button component={Link} to="/products/new" leftSection={<IconPlus size={16} />}>Добавить продукт</Button>
-      </Group>
-      <Card padding={0}>
-        {products.isPending ? <LoadingState /> : products.error ? <ErrorState error={products.error} onRetry={() => products.refetch()} /> : !products.data.items.length ? (
-          <EmptyState title="Продуктов пока нет" action={<Button component={Link} to="/products/new">Зарегистрировать продукт</Button>}>
-            Зарегистрируйте продукт, чтобы получить код виджета и начать собирать оценки.
-          </EmptyState>
-        ) : (
-          <Table.ScrollContainer minWidth={640}>
-            <Table>
-              <Table.Thead>
-                <Table.Tr><Table.Th>Продукт</Table.Th><Table.Th>URL</Table.Th><Table.Th>Сервисы</Table.Th>{isAdmin && <Table.Th>Владельцы</Table.Th>}</Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {products.data.items.map((p) => (
-                  <Table.Tr key={p.id} className="clickable-row" onClick={() => navigate(`/products/${p.id}`)}>
-                    <Table.Td>
-                      <Group gap="xs" wrap="nowrap">
-                        <Text fw={600}>{p.name}</Text>
-                        {p.status === 'paused' && <Badge size="xs" color="gray" variant="light">сбор приостановлен</Badge>}
-                      </Group>
-                    </Table.Td>
-                    <Table.Td><Text size="sm" c="dimmed">{p.url}</Text></Table.Td>
-                    <Table.Td><ServicesHealth productId={p.id} /></Table.Td>
-                    {isAdmin && <Table.Td><Text size="sm">{p.owners.map((o) => o.fullName).join(', ')}</Text></Table.Td>}
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          </Table.ScrollContainer>
-        )}
-      </Card>
-    </>
-  );
-}
-
-function ServicesHealth({ productId }: { productId: number }) {
-  const services = useServices(productId);
-  if (services.isPending) return <Text size="sm" c="dimmed">…</Text>;
-  if (services.error) return <Text size="sm" c="dimmed">—</Text>;
-  if (!services.data.items.length) return <Text size="sm" c="dimmed">нет</Text>;
-  return (
-    <Group gap="md">
-      {services.data.items.map((s) => (
-        <Group key={s.id} gap={6} wrap="nowrap"><HealthDot health={s.health} /><Text size="sm">{s.name}</Text></Group>
-      ))}
-    </Group>
   );
 }

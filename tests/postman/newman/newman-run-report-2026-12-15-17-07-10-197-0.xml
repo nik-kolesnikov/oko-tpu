@@ -1,0 +1,860 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="ОКО ТПУ — API (QA)" tests="186" time="1.867">
+  <testsuite name="00 Без входа (запускать первым, cookie пустые) / auth/me без сессии → 401" id="72c40775-5f51-4564-8cdf-c3c25390d3f5" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.023">
+    <testcase name="HTTP 401" time="0.023" classname="00CookieAuthMe401"/>
+    <testcase name="код ошибки UNAUTHORIZED" time="0.023" classname="00CookieAuthMe401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.023" classname="00CookieAuthMe401"/>
+    <testcase name="нет заголовка WWW-Authenticate с Basic" time="0.023" classname="00CookieAuthMe401"/>
+  </testsuite>
+  <testsuite name="00 Без входа (запускать первым, cookie пустые) / dashboard без сессии → 401" id="59175b0b-d72d-4605-9f77-e42a6c5e30e3" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 401" time="0.003" classname="00CookieDashboard401"/>
+    <testcase name="код ошибки UNAUTHORIZED" time="0.003" classname="00CookieDashboard401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.003" classname="00CookieDashboard401"/>
+  </testsuite>
+  <testsuite name="00 Без входа (запускать первым, cookie пустые) / список продуктов без сессии → 401" id="03ecb8ef-3018-4314-a05b-6a45c8b1089e" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 401" time="0.003" classname="00Cookie401"/>
+    <testcase name="код ошибки UNAUTHORIZED" time="0.003" classname="00Cookie401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.003" classname="00Cookie401"/>
+  </testsuite>
+  <testsuite name="00 Без входа (запускать первым, cookie пустые) / POST /products без сессии и без CSRF → 401 или 403" id="cc587717-eca5-4e48-a028-9788df57bc10" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="401 или 403, продукт не создан" time="0.005" classname="00CookiePostProductsCsrf401403"/>
+  </testsuite>
+  <testsuite name="00 Без входа (запускать первым, cookie пустые) / GET /auth/login → 302 на вход (SSO, заглушка или пароль админа)" id="fd5a968c-da0a-45b1-a3db-f46dfb8fcca9" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="302 (если 503 — вход не настроен: нет SSO и не задан OKO_ADMIN_LOGIN)" time="0.007" classname="00CookieGetAuthLogin302Sso"/>
+    <testcase name="Location ведёт внутрь /api/v1/auth/ или на SSO" time="0.007" classname="00CookieGetAuthLogin302Sso"/>
+  </testsuite>
+  <testsuite name="00 Без входа (запускать первым, cookie пустые) / [prod] /v3/api-docs закрыт" id="7ad8cc33-a606-4b71-a3cb-66264d698911" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="пропущено: profile != prod" time="0.011" classname="00CookieProdV3ApiDocs"/>
+  </testsuite>
+  <testsuite name="00 Без входа (запускать первым, cookie пустые) / [стенд за nginx] /actuator/health снаружи закрыт" id="680d8349-0db3-4a1b-a6c5-bf252ba565cd" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="локально: 200 UP" time="0.009" classname="00CookieNginxActuatorHealth"/>
+  </testsuite>
+  <testsuite name="00 Без входа (запускать первым, cookie пустые) / Заголовки безопасности на JSON-ответе" id="a31d15fc-6289-4643-8179-9b3b7b341f35" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="X-Content-Type-Options: nosniff" time="0.006" classname="00CookieJson"/>
+    <testcase name="Content-Type — application/json" time="0.006" classname="00CookieJson"/>
+    <testcase name="нет заголовка Server с версией" time="0.006" classname="00CookieJson"/>
+  </testsuite>
+  <testsuite name="01 Вход администратора по паролю / GET форма входа" id="c7089907-9cf9-46bd-a563-6fa511ecc094" timestamp="2026-12-15T17:07:03.986Z" tests="5" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200 (404 = вход по паролю выключен: не заданы OKO_ADMIN_LOGIN/PASSWORD)" time="0.006" classname="01Get"/>
+    <testcase name="это форма входа админа" time="0.006" classname="01Get"/>
+    <testcase name="Cache-Control: no-store" time="0.006" classname="01Get"/>
+    <testcase name="есть Content-Security-Policy" time="0.006" classname="01Get"/>
+    <testcase name="в форме есть скрытое поле _csrf" time="0.006" classname="01Get"/>
+  </testsuite>
+  <testsuite name="01 Вход администратора по паролю / POST неверный пароль → 401 без подсказок" id="d3adaf62-c05b-4720-b604-ea0c9e315212" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 401" time="0.007" classname="01Post401"/>
+    <testcase name="одно общее сообщение" time="0.007" classname="01Post401"/>
+    <testcase name="введённый пароль не отражается в ответе" time="0.007" classname="01Post401"/>
+  </testsuite>
+  <testsuite name="01 Вход администратора по паролю / POST верный пароль → 302 и сессия" id="fdacba4c-a5b1-492c-aea2-fbcdba91e04b" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 302" time="0.016" classname="01Post302"/>
+    <testcase name="редирект на относительный путь" time="0.016" classname="01Post302"/>
+    <testcase name="выдана cookie OKO_SESSION" time="0.016" classname="01Post302"/>
+    <testcase name="OKO_SESSION: HttpOnly и SameSite=Lax" time="0.016" classname="01Post302"/>
+  </testsuite>
+  <testsuite name="01 Вход администратора по паролю / GET /auth/me → админ" id="38606c9f-af9c-4de2-9605-ce15732a73c5" timestamp="2026-12-15T17:07:03.986Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 200" time="0.008" classname="01GetAuthMe"/>
+    <testcase name="isAdmin = true" time="0.008" classname="01GetAuthMe"/>
+    <testcase name="login совпадает" time="0.008" classname="01GetAuthMe"/>
+    <testcase name="пароль и хэши не отдаются" time="0.008" classname="01GetAuthMe"/>
+    <testcase name="выставлена cookie XSRF-TOKEN" time="0.008" classname="01GetAuthMe"/>
+  </testsuite>
+  <testsuite name="01 Вход администратора по паролю / POST без X-XSRF-TOKEN → 403 (CSRF работает)" id="8caf2c9c-3824-41b2-a303-cb7be9d3105b" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 403" time="0.005" classname="01PostXXsrfToken403Csrf"/>
+    <testcase name="код ошибки FORBIDDEN" time="0.005" classname="01PostXXsrfToken403Csrf"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="01PostXXsrfToken403Csrf"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Создать продукт → 201" id="71a7fe9c-e840-4b41-bee2-292cb6ee7c35" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.035">
+    <testcase name="HTTP 201" time="0.035" classname="02201"/>
+    <testcase name="есть id, статус active, владелец — создатель" time="0.035" classname="02201"/>
+    <testcase name="ключи при создании НЕ выпускаются" time="0.035" classname="02201"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Дубликат URL (другой регистр) → 409 DUPLICATE_URL" id="ffcec898-06d2-4ca1-a5c2-c01829b33124" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 409" time="0.010" classname="02Url409DuplicateUrl"/>
+    <testcase name="код ошибки DUPLICATE_URL" time="0.010" classname="02Url409DuplicateUrl"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.010" classname="02Url409DuplicateUrl"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Имя из 1 символа → 400 VALIDATION_ERROR" id="79e199dd-1699-4591-9288-e4ef179b29b9" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="021400ValidationError"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.005" classname="021400ValidationError"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="021400ValidationError"/>
+    <testcase name="в details указано поле name" time="0.005" classname="021400ValidationError"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Имя из пробелов → 400" id="7d596f67-5655-4853-94f3-59f8cd67ca38" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 400" time="0.007" classname="02400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.007" classname="02400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.007" classname="02400"/>
+  </testsuite>
+  <testsuite name="02 Продукты / URL javascript: → 400" id="61b287ba-b2cc-4149-b101-88d2dc7185c0" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 400" time="0.007" classname="02UrlJavascript400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.007" classname="02UrlJavascript400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.007" classname="02UrlJavascript400"/>
+    <testcase name="поле url" time="0.007" classname="02UrlJavascript400"/>
+  </testsuite>
+  <testsuite name="02 Продукты / URL без схемы → 400" id="5c00f7cd-dc94-4f08-9e33-a25b1d9ff1e1" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="02Url400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.004" classname="02Url400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="02Url400"/>
+  </testsuite>
+  <testsuite name="02 Продукты / URL длиннее 2000 символов → 400" id="2036eeac-7cc4-4a83-b1c0-73a7ee7975dd" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="02Url2000400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.004" classname="02Url2000400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="02Url2000400"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Имя с HTML сохраняется как текст (экранирует клиент)" id="d563d9e9-a3df-4640-aa66-f74ad6463f07" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="HTTP 201" time="0.018" classname="02Html"/>
+    <testcase name="имя возвращается как есть (без потери и без подмены)" time="0.018" classname="02Html"/>
+    <testcase name="Content-Type не text/html" time="0.018" classname="02Html"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Получить продукт" id="a57648d8-2295-4624-9ce1-745f27e7f789" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 200" time="0.009" classname="02"/>
+    <testcase name="id совпадает" time="0.009" classname="02"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Несуществующий продукт → 404 NOT_FOUND" id="517635d9-d004-4881-83a3-ad1172a8251e" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 404" time="0.008" classname="02404NotFound"/>
+    <testcase name="код ошибки NOT_FOUND" time="0.008" classname="02404NotFound"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="02404NotFound"/>
+  </testsuite>
+  <testsuite name="02 Продукты / productId не число → 400" id="c40cf636-a3e6-4976-9e11-74c964e2a5d1" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.003">
+    <testcase name="4xx, не 500" time="0.003" classname="02ProductId400"/>
+    <testcase name="ответ в формате Error" time="0.003" classname="02ProductId400"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Поиск по названию (q)" id="d8bf12ec-33f2-46a3-ac9f-e89ac0129a72" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="HTTP 200" time="0.019" classname="02Q"/>
+    <testcase name="в списке есть наш продукт" time="0.019" classname="02Q"/>
+    <testcase name="мета страницы" time="0.019" classname="02Q"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Поиск: символы % и _ экранируются (не «всё подряд»)" id="d1b327fb-c100-40b7-b2df-2c7a38b39cb1" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 200" time="0.011" classname="02"/>
+    <testcase name="% не работает как шаблон: наш продукт не найден" time="0.011" classname="02"/>
+  </testsuite>
+  <testsuite name="02 Продукты / size=0 → 400" id="9f45a8f1-7362-43ee-aa20-26404e333730" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 400" time="0.007" classname="02Size0400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.007" classname="02Size0400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.007" classname="02Size0400"/>
+  </testsuite>
+  <testsuite name="02 Продукты / size=1000 → 400 или ограничено" id="8d16d413-485f-4281-baa8-9e69e74e26b9" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="400 либо размер страницы ограничен ≤ 100" time="0.006" classname="02Size1000400"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Фильтр status=bogus → 400" id="ec4d729d-410c-41b9-9835-8d0a23b9e13e" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 400" time="0.009" classname="02StatusBogus400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.009" classname="02StatusBogus400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.009" classname="02StatusBogus400"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Изменить название → 200" id="00c86c39-483d-4591-9f8c-9f912a2f3bd9" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="HTTP 200" time="0.015" classname="02200"/>
+    <testcase name="название изменилось" time="0.015" classname="02200"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Сменить URL на URL чужого продукта → 409" id="9370cccd-519a-4591-a281-fef50cfc26f0" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 409" time="0.010" classname="02UrlUrl409"/>
+    <testcase name="код ошибки DUPLICATE_URL" time="0.010" classname="02UrlUrl409"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.010" classname="02UrlUrl409"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Пустой PATCH {} не ломает продукт" id="6f0acb60-1c69-4b43-9969-c30b4ebc305b" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="200 или 400, но не 500" time="0.013" classname="02Patch"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Владельцы тестового продукта → 200" id="93ce592a-a5ac-4236-828f-eedc51b65db4" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 200" time="0.010" classname="02200"/>
+    <testcase name="Есть хотя бы один владелец" time="0.010" classname="02200"/>
+  </testsuite>
+  <testsuite name="02 Продукты / Несуществующий логин владельца → 404" id="827f7c02-85a8-4890-aeda-940843338c7a" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 404" time="0.009" classname="02404"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Выпустить публичный ключ → 201, ключ виден один раз" id="2e465378-81ca-4a7e-928a-93e9425d7928" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.022">
+    <testcase name="HTTP 201" time="0.022" classname="03Api201"/>
+    <testcase name="полный ключ pk_… достаточно длинный (≥256 бит)" time="0.022" classname="03Api201"/>
+    <testcase name="keyPrefix — начало ключа, не весь ключ" time="0.022" classname="03Api201"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Выпустить секретный ключ → 201" id="5f4a7a95-48c9-4225-b7e0-fea300c3414c" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="HTTP 201" time="0.017" classname="03Api201"/>
+    <testcase name="ключ sk_…" time="0.017" classname="03Api201"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Список ключей: полного ключа нет, только префикс" id="cd87de6a-c629-47e2-bdd9-7a3e8dc47786" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 200" time="0.016" classname="03Api"/>
+    <testcase name="в списке нет полного ключа" time="0.016" classname="03Api"/>
+    <testcase name="нет поля key / keyHash" time="0.016" classname="03Api"/>
+    <testcase name="есть оба ключа" time="0.016" classname="03Api"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Неверный тип ключа → 400" id="dc1c8419-0d32-46b5-bb19-9724255ccef7" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="03Api400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.005" classname="03Api400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="03Api400"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Ключи чужого/несуществующего продукта → 404" id="80b3220c-30ec-45c9-93bf-1b4412521f41" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 404" time="0.011" classname="03Api404"/>
+    <testcase name="код ошибки NOT_FOUND" time="0.011" classname="03Api404"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.011" classname="03Api404"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Временный ключ: выпуск → отзыв → повторный отзыв идемпотентен" id="9d7bd535-50c5-494f-8d91-333147131316" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 201" time="0.016" classname="03Api"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Отозвать временный ключ → 200 revokedAt" id="04748974-b24a-4814-a179-2643580aa23a" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="HTTP 200" time="0.018" classname="03Api200RevokedAt"/>
+    <testcase name="revokedAt заполнен" time="0.018" classname="03Api200RevokedAt"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Повторный отзыв → 200 (идемпотентно)" id="dfd734bb-f134-46c1-813d-032b3a750da5" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 200" time="0.012" classname="03Api200"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Перевыпуск отозванного ключа → 409" id="7ff9c661-d28a-455f-836f-ea2b28d3e77a" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 409" time="0.011" classname="03Api409"/>
+    <testcase name="код ошибки CONFLICT" time="0.011" classname="03Api409"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.011" classname="03Api409"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Отозванный секретный ключ не принимает оценки сразу → 401" id="742adac4-6032-4111-a518-9617c7a9894b" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 401" time="0.008" classname="03Api401"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.008" classname="03Api401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="03Api401"/>
+  </testsuite>
+  <testsuite name="03 Ключи API / Ключ несуществующего ключа → 404" id="2b2fd03c-e92b-4094-9905-5a9fd9cc42e8" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 404" time="0.008" classname="03Api404"/>
+    <testcase name="код ошибки NOT_FOUND" time="0.008" classname="03Api404"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="03Api404"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Задать сайты: нормализация регистра и порта → 200" id="cabbebba-3f62-472f-9c4b-9b88feb0f81b" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.023">
+    <testcase name="HTTP 200" time="0.023" classname="04200"/>
+    <testcase name="https://LK.tpu.ru:443 → https://lk.tpu.ru" time="0.023" classname="04200"/>
+    <testcase name="localhost:5500 сохранён с портом" time="0.023" classname="04200"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Подстановка * → 400" id="6e69a62f-5990-45d6-abc0-f1438ec0fa5a" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 400" time="0.006" classname="04400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.006" classname="04400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.006" classname="04400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Сайт с путём → 400" id="24e05603-54f0-4595-9301-4301756aa583" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 400" time="0.008" classname="04400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.008" classname="04400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="04400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Сайт без схемы → 400" id="faa0d805-3204-4976-a392-a0c26b11e240" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 400" time="0.007" classname="04400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.007" classname="04400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.007" classname="04400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Сайт с завершающим / → 400" id="98b41628-3b5e-4dc6-ba64-822d126985df" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 400" time="0.007" classname="04400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.007" classname="04400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.007" classname="04400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / 51 сайт → 400" id="84f57c00-dce6-401d-8341-6f4f092944ea" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="0451400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.004" classname="0451400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="0451400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Список сайтов не испорчен неудачными PUT" id="36e64fe1-1461-4ffa-9f28-4178bff29557" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200" time="0.006" classname="04Put"/>
+    <testcase name="остался прежний список" time="0.006" classname="04Put"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Настройки виджета по умолчанию" id="8c0ed0e1-575a-4d71-aab1-2988f205da2d" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 200" time="0.008" classname="04"/>
+    <testcase name="значения по умолчанию" time="0.008" classname="04"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / askIntervalDays = 0 → 400" id="7ef00f40-16fb-45cf-bef1-b33628bc6f31" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 400" time="0.008" classname="04AskIntervalDays0400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.008" classname="04AskIntervalDays0400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="04AskIntervalDays0400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / askIntervalDays = 91 → 400" id="1fc08578-3a33-44f6-8008-16d0e6c746e9" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 400" time="0.006" classname="04AskIntervalDays91400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.006" classname="04AskIntervalDays91400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.006" classname="04AskIntervalDays91400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / commentThreshold = 6 → 400" id="58469244-f3d7-4fed-bd8d-3fb6ceb6b73e" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="04CommentThreshold6400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.004" classname="04CommentThreshold6400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="04CommentThreshold6400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / position = center → 400" id="3607c358-bb2f-42f5-a3b6-e914db21f2c6" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="04PositionCenter400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.005" classname="04PositionCenter400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="04PositionCenter400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Вопрос 201 символ → 400" id="2238f149-45b4-4267-b7ed-469ca1864f02" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="04201400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.004" classname="04201400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="04201400"/>
+  </testsuite>
+  <testsuite name="04 Разрешённые сайты и настройки виджета / Валидные настройки → 200" id="50305c99-b28c-47fa-a189-8fc0d0eee23b" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 200" time="0.012" classname="04200"/>
+    <testcase name="значения сохранены" time="0.012" classname="04200"/>
+  </testsuite>
+  <testsuite name="05 Сервисы внутри продукта / Создать сервис с monitoringRef → 201, статус unknown" id="2bc42892-bb52-4f46-963d-c7eabe05c6a4" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="HTTP 201" time="0.021" classname="05MonitoringRef201Unknown"/>
+    <testcase name="нет данных мониторинга → health.status = unknown" time="0.021" classname="05MonitoringRef201Unknown"/>
+  </testsuite>
+  <testsuite name="05 Сервисы внутри продукта / Тот же monitoringRef ещё раз → 409 DUPLICATE_MONITORING_REF" id="dc4079c6-7d88-435f-a5ad-dfe64707b843" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 409" time="0.012" classname="05MonitoringRef409DuplicateMonitoringRef"/>
+    <testcase name="код ошибки DUPLICATE_MONITORING_REF" time="0.012" classname="05MonitoringRef409DuplicateMonitoringRef"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.012" classname="05MonitoringRef409DuplicateMonitoringRef"/>
+  </testsuite>
+  <testsuite name="05 Сервисы внутри продукта / monitoringRef другого регистра — это другой ресурс (регистр важен)" id="14e665ca-5077-48b6-86f5-a1cef60cbffd" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.017">
+    <testcase name="201: регистр имеет значение (по документу интеграции)" time="0.017" classname="05MonitoringRef"/>
+  </testsuite>
+  <testsuite name="05 Сервисы внутри продукта / Второй сервис для проверки «будущей» отметки времени" id="ad0e7e55-9c12-41ef-9f65-31e897508129" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 201" time="0.014" classname="05"/>
+  </testsuite>
+  <testsuite name="05 Сервисы внутри продукта / Пустое имя сервиса → 400" id="8b4d9fab-577d-41ab-8b77-455167a1770a" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 400" time="0.006" classname="05400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.006" classname="05400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.006" classname="05400"/>
+  </testsuite>
+  <testsuite name="05 Сервисы внутри продукта / Список сервисов содержит созданный" id="9b063223-5be0-4e6a-8e5c-5da6844d405a" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="HTTP 200" time="0.013" classname="05"/>
+    <testcase name="есть сервис" time="0.013" classname="05"/>
+  </testsuite>
+  <testsuite name="05 Сервисы внутри продукта / Переименовать сервис → 200" id="be581416-8ace-4a50-b3ad-54e813538a5b" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 200" time="0.014" classname="05200"/>
+    <testcase name="имя" time="0.014" classname="05200"/>
+  </testsuite>
+  <testsuite name="05 Сервисы внутри продукта / Сервис чужого продукта → 404" id="8c7dd0ea-5a49-4b87-98d0-485ab97bbc47" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 404" time="0.009" classname="05404"/>
+    <testcase name="код ошибки NOT_FOUND" time="0.009" classname="05404"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.009" classname="05404"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Оценка 5 с сервера продукта (с serviceId) → 201" id="9c8762cb-1db9-4725-b5f8-ca68d7aee036" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="HTTP 201" time="0.021" classname="065ServiceId201"/>
+    <testcase name="ответ {id} — число" time="0.021" classname="065ServiceId201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Та же персона повторно → 409 DUPLICATE_RATING" id="dff1fe07-d51a-4e01-b19e-ec0aa46f7296" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 409" time="0.012" classname="06409DuplicateRating"/>
+    <testcase name="код ошибки DUPLICATE_RATING" time="0.012" classname="06409DuplicateRating"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.012" classname="06409DuplicateRating"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Другая персона, оценка 4 → 201" id="caaacedb-6e25-423a-8bb2-e26e294d03ba" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="HTTP 201" time="0.018" classname="064201"/>
+    <testcase name="ответ {id} — число" time="0.018" classname="064201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Граница: оценка 1 → 201" id="d34035b4-7232-48a6-a309-f7011fa98100" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 201" time="0.012" classname="061201"/>
+    <testcase name="ответ {id} — число" time="0.012" classname="061201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Оценка 3 → 201" id="e632b2e6-53ee-4b89-94a9-05586cd05d1f" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="HTTP 201" time="0.017" classname="063201"/>
+    <testcase name="ответ {id} — число" time="0.017" classname="063201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Оценка 0 → 400" id="a03eea17-6fa6-433b-a5f5-961ed6b9497c" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 400" time="0.010" classname="060400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.010" classname="060400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.010" classname="060400"/>
+    <testcase name="поле score" time="0.010" classname="060400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Оценка 6 → 400" id="8caa606b-f284-4f1a-bda6-292538bdefca" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 400" time="0.012" classname="066400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.012" classname="066400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.012" classname="066400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Оценка -1 → 400" id="148620d6-1c1c-437c-81ca-1f2b4703d1cb" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 400" time="0.010" classname="061400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.010" classname="061400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.010" classname="061400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / [ИССЛЕДОВАТЕЛЬСКИЙ] Оценка 4.5 → по контракту 400" id="8ac8e448-deae-41bb-a5ee-26ba41d57821" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="1" errors="0" time="0.017">
+    <testcase name="контракт: score — целое; дробное должно давать 400 (если 201 — дефект, Jackson молча округлил)" time="0.017" classname="0645400">
+      <failure type="AssertionFailure" message="expected response to have status code 400 but got 201">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: 15d4e2bc-3f1e-4112-b05a-605185cae0a3.]]>
+        <![CDATA[Collection name: ОКО ТПУ — API (QA).]]>
+        <![CDATA[Request name: 06 Приём оценок / [ИССЛЕДОВАТЕЛЬСКИЙ] Оценка 4.5 → по контракту 400.]]>
+        <![CDATA[Test description: контракт: score — целое; дробное должно давать 400 (если 201 — дефект, Jackson молча округлил).]]>
+        <![CDATA[Error message: expected response to have status code 400 but got 201.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 400 but got 201
+   at Object.eval sandbox-script.js:1:76).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="06 Приём оценок / [ИССЛЕДОВАТЕЛЬСКИЙ] Оценка строкой &quot;5&quot; → по контракту 400" id="fe2a6ed7-1d33-403f-aa1b-2af8b35993f1" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="1" errors="0" time="0.015">
+    <testcase name="контракт: score — integer; строка должна давать 400 (если 201 — дефект низкой серьёзности)" time="0.015" classname="06Quot5Quot400">
+      <failure type="AssertionFailure" message="expected response to have status code 400 but got 201">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: 15d4e2bc-3f1e-4112-b05a-605185cae0a3.]]>
+        <![CDATA[Collection name: ОКО ТПУ — API (QA).]]>
+        <![CDATA[Request name: 06 Приём оценок / [ИССЛЕДОВАТЕЛЬСКИЙ] Оценка строкой "5" → по контракту 400.]]>
+        <![CDATA[Test description: контракт: score — integer; строка должна давать 400 (если 201 — дефект низкой серьёзности).]]>
+        <![CDATA[Error message: expected response to have status code 400 but got 201.]]>
+        <![CDATA[Stacktrace: AssertionError: expected response to have status code 400 but got 201
+   at Object.eval sandbox-script.js:1:77).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="06 Приём оценок / score отсутствует → 400" id="fd9610ed-9c10-4b3d-9fd7-9bc3ee9f520a" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 400" time="0.008" classname="06Score400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.008" classname="06Score400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="06Score400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / raterId отсутствует → 400" id="a6e81a3f-21c4-4687-ab1b-f2678c9855fa" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 400" time="0.010" classname="06RaterId400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.010" classname="06RaterId400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.010" classname="06RaterId400"/>
+    <testcase name="поле raterId" time="0.010" classname="06RaterId400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / raterId 129 символов → 400" id="8b10cc76-1bab-4775-94d8-028fe562313c" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 400" time="0.009" classname="06RaterId129400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.009" classname="06RaterId129400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.009" classname="06RaterId129400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Комментарий ровно 500 символов → 201" id="c6fc157d-ef3d-475c-86db-14c53829f52d" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="HTTP 201" time="0.013" classname="06500201"/>
+    <testcase name="ответ {id} — число" time="0.013" classname="06500201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Комментарий 501 символ → 400" id="5bad3f2e-0108-489a-a555-1a5e6c09511d" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 400" time="0.008" classname="06501400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.008" classname="06501400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="06501400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Комментарий с HTML/скриптом → 201, хранится как текст" id="2df28aec-fcea-475f-aeee-2205f1bdd214" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="HTTP 201" time="0.013" classname="06Html201"/>
+    <testcase name="ответ {id} — число" time="0.013" classname="06Html201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Комментарий: эмодзи, кириллица, переносы → 201" id="5aa9b441-13b5-4712-89b0-a22271a9a269" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 201" time="0.014" classname="06201"/>
+    <testcase name="ответ {id} — число" time="0.014" classname="06201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Нет X-Api-Key → 401 INVALID_KEY" id="8a9f0b31-6d95-4bbe-8c73-dfe7017cdeab" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 401" time="0.005" classname="06XApiKey401InvalidKey"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.005" classname="06XApiKey401InvalidKey"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="06XApiKey401InvalidKey"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Случайный ключ → 401 INVALID_KEY" id="3ffe1302-4301-4cbe-b703-ae8d8a904c17" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 401" time="0.009" classname="06401InvalidKey"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.009" classname="06401InvalidKey"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.009" classname="06401InvalidKey"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Публичный ключ на /ratings → 401" id="3e114b07-2803-410c-bda2-5c82150848d0" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 401" time="0.010" classname="06Ratings401"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.010" classname="06Ratings401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.010" classname="06Ratings401"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Ключ проверяется раньше тела (мусор + плохой ключ → 401, не 400)" id="716ef9ad-f1fe-4e09-afff-40c071845057" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 401" time="0.012" classname="06401400"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.012" classname="06401400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.012" classname="06401400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / serviceId не из этого продукта → 400" id="9a45042e-200a-4e03-a97f-4c2157073d5f" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 400" time="0.008" classname="06ServiceId400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.008" classname="06ServiceId400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="06ServiceId400"/>
+    <testcase name="поле serviceId" time="0.008" classname="06ServiceId400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Битый JSON → 400 VALIDATION_ERROR (не 500)" id="2c3bf3ef-b72d-4730-8d46-55385d308966" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 400" time="0.006" classname="06Json400ValidationError500"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.006" classname="06Json400ValidationError500"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.006" classname="06Json400ValidationError500"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Тело больше 16 КБ → 400, details[0].field = body" id="1f792dea-4e78-45cc-b3fd-a0ab4255f345" timestamp="2026-12-15T17:07:03.986Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="HTTP 400" time="0.002" classname="0616400Details0FieldBody"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.002" classname="0616400Details0FieldBody"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.002" classname="0616400Details0FieldBody"/>
+    <testcase name="details[0].field = body" time="0.002" classname="0616400Details0FieldBody"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / [ИССЛЕДОВАТЕЛЬСКИЙ] Content-Type: text/plain" id="14aa8ffd-a2ac-40d2-a235-7a24207244e8" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="4xx в формате Error, не 500" time="0.005" classname="06ContentTypeTextPlain"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Лишнее поле в теле игнорируется/не ломает приём → 201" id="08fca6fa-6b85-40da-b6ef-43e1fa4491fe" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="HTTP 201" time="0.019" classname="06201"/>
+    <testcase name="ответ {id} — число" time="0.019" classname="06201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: оценка из iframe (Origin = публичный адрес ОКО) → 201" id="2e4d0049-017e-401d-8559-8bc3b2a18a27" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 201" time="0.012" classname="06IframeOrigin201"/>
+    <testcase name="ответ {id} — число" time="0.012" classname="06IframeOrigin201"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: Origin с большими буквами и портом по умолчанию принимается после нормализации" id="f3cdfe5a-37b6-4972-8a9e-cf7c4945a829" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 201" time="0.012" classname="06Origin"/>
+    <testcase name="ответ {id} — число" time="0.012" classname="06Origin"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: тот же человек повторно → 409" id="148cc2d1-fff3-4581-bb46-20a46aa38c82" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 409" time="0.011" classname="06409"/>
+    <testcase name="код ошибки DUPLICATE_RATING" time="0.011" classname="06409"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.011" classname="06409"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: чужой Origin → 403 ORIGIN_NOT_ALLOWED" id="55afd4c8-6a0d-464c-a2e6-8c24b64fc22d" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 403" time="0.008" classname="06Origin403OriginNotAllowed"/>
+    <testcase name="код ошибки ORIGIN_NOT_ALLOWED" time="0.008" classname="06Origin403OriginNotAllowed"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="06Origin403OriginNotAllowed"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: без Origin (curl/скрипт) → 403" id="37500c4e-caaf-40c8-b23f-0180e4d67943" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 403" time="0.009" classname="06OriginCurl403"/>
+    <testcase name="код ошибки ORIGIN_NOT_ALLOWED" time="0.009" classname="06OriginCurl403"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.009" classname="06OriginCurl403"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: Origin = сайт продукта (не iframe ОКО) → 403" id="02a0f522-100a-4eed-9f59-78cbec74dc96" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 403" time="0.006" classname="06OriginIframe403"/>
+    <testcase name="код ошибки ORIGIN_NOT_ALLOWED" time="0.006" classname="06OriginIframe403"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.006" classname="06OriginIframe403"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: секретный ключ не принимается → 401" id="cb0336ae-fd9c-46a5-9b77-b2194732ee9c" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 401" time="0.009" classname="06401"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.009" classname="06401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.009" classname="06401"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: raterId короче 8 символов → 400" id="f80135f8-ca2b-4d85-b036-aba8350388b9" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 400" time="0.011" classname="06RaterId8400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.011" classname="06RaterId8400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.011" classname="06RaterId8400"/>
+  </testsuite>
+  <testsuite name="06 Приём оценок / Виджет: не-браузерный «Origin: null» → 403" id="808f86a3-a898-4c44-a9cd-7837e5bbf659" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 403" time="0.008" classname="06OriginNull403"/>
+    <testcase name="код ошибки ORIGIN_NOT_ALLOWED" time="0.008" classname="06OriginNull403"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="06OriginNull403"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Сводка за всё время: count, среднее, индекс, гистограмма = посчитанному по отправленным" id="a61d8ecf-7c2d-433f-a69e-5859e3819613" timestamp="2026-12-15T17:07:03.986Z" tests="9" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 200" time="0.010" classname="07Count"/>
+    <testcase name="count = число принятых оценок (12)" time="0.010" classname="07Count"/>
+    <testcase name="среднее = 3.7 (округление до 1 знака)" time="0.010" classname="07Count"/>
+    <testcase name="индекс = (4–5) − (1–2) в % от n = 41.7" time="0.010" classname="07Count"/>
+    <testcase name="lowSample = n &lt; 20" time="0.010" classname="07Count"/>
+    <testcase name="гистограмма всегда из 5 элементов 1..5" time="0.010" classname="07Count"/>
+    <testcase name="гистограмма совпадает с отправленным" time="0.010" classname="07Count"/>
+    <testcase name="сумма гистограммы = count" time="0.010" classname="07Count"/>
+    <testcase name="индекс в диапазоне −100…100" time="0.010" classname="07Count"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Сводка по сервису: только оценки с serviceId (одна, оценка 5)" id="c33b9911-b5dc-4abc-ab66-1d6c61782a80" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 200" time="0.009" classname="07ServiceId5"/>
+    <testcase name="count = 1, среднее 5, индекс 100" time="0.009" classname="07ServiceId5"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Сводка за период без оценок: count=0, average=null, index=null, гистограмма из 5" id="c4859aa3-6f4a-461d-ab42-26dc54cfa8fd" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="пустой период" time="0.008" classname="07Count0AverageNullIndexNull5"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / from позже to → 400" id="a726fa0a-a454-4a37-aa59-08d292c885a3" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="07FromTo400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.005" classname="07FromTo400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="07FromTo400"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Неверный формат даты → 400" id="bf2a6dca-c2ac-406a-9d08-aee0aec772e0" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="07400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.005" classname="07400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="07400"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Несуществующая дата 2026-02-30 → 400" id="8d04a891-1407-4e74-af1a-edcefdb7c3f8" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="0720260230400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.004" classname="0720260230400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="0720260230400"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / serviceId чужого продукта → 404" id="720dd067-0b02-4a74-95ab-75145c498877" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 404" time="0.011" classname="07ServiceId404"/>
+    <testcase name="код ошибки NOT_FOUND" time="0.011" classname="07ServiceId404"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.011" classname="07ServiceId404"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Динамика по умолчанию: 30 дневных точек, сумма count = принятым" id="b642de65-e5b9-45f3-993e-d145b21588ee" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="granularity day, 30 точек" time="0.007" classname="0730Count"/>
+    <testcase name="сумма count по точкам = 12" time="0.007" classname="0730Count"/>
+    <testcase name="пустые дни: count 0, average null" time="0.007" classname="0730Count"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Динамика за 7 дней в прошлом: 7 нулевых точек (без дыр)" id="8b66f406-0a15-4e48-8872-7f726d924a58" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="7 точек" time="0.010" classname="0777"/>
+    <testcase name="все пустые" time="0.010" classname="0777"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Динамика по неделям (periodStart — понедельники)" id="5ce6547a-2cf9-47fe-bd42-44ed1a684bd1" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="4 недели" time="0.009" classname="07PeriodStart"/>
+    <testcase name="каждая точка — понедельник" time="0.009" classname="07PeriodStart"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Динамика по месяцам (periodStart — 1-е число)" id="7cd07fc8-3917-445b-9ec2-2a1af81152af" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="3 месяца, 1-е число" time="0.009" classname="07PeriodStart1"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / granularity=year → 400" id="0fdc98bc-72d9-4219-92f9-f5679d628f3d" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 400" time="0.007" classname="07GranularityYear400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.007" classname="07GranularityYear400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.007" classname="07GranularityYear400"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / [ИССЛЕДОВАТЕЛЬСКИЙ] Огромный период 1900–2100 по дням: сервер не должен «захлёбываться»" id="610b6cdb-31ec-43ef-b60f-a084cf35bc63" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="1" errors="0" time="0.058">
+    <testcase name="400 либо 200, но не 5xx" time="0.058" classname="0719002100"/>
+    <testcase name="быстрее 3 секунд" time="0.058" classname="0719002100"/>
+    <testcase name="ответ разумного размера (&lt; 2 МБ) — иначе нужен лимит диапазона" time="0.058" classname="0719002100">
+      <failure type="AssertionFailure" message="expected 5212464 to be below 2097152">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: 15d4e2bc-3f1e-4112-b05a-605185cae0a3.]]>
+        <![CDATA[Collection name: ОКО ТПУ — API (QA).]]>
+        <![CDATA[Request name: 07 Статистика и дашборд (сверка с отправленным) / [ИССЛЕДОВАТЕЛЬСКИЙ] Огромный период 1900–2100 по дням: сервер не должен «захлёбываться».]]>
+        <![CDATA[Test description: ответ разумного размера (< 2 МБ) — иначе нужен лимит диапазона.]]>
+        <![CDATA[Error message: expected 5212464 to be below 2097152.]]>
+        <![CDATA[Stacktrace: AssertionError: expected 5212464 to be below 2097152
+   at Object.eval sandbox-script.js:3:115).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: нет персональных данных оценивших" id="a3d41d49-bf30-4ae7-85b9-f2cc2992142a" timestamp="2026-12-15T17:07:03.986Z" tests="6" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 200" time="0.012" classname="07"/>
+    <testcase name="нет raterId / hash / ip" time="0.012" classname="07"/>
+    <testcase name="мета страницы корректна" time="0.012" classname="07"/>
+    <testcase name="HTML-комментарий возвращается как текст" time="0.012" classname="07"/>
+    <testcase name="эмодзи и переносы не повреждены" time="0.012" classname="07"/>
+    <testcase name="источник widget / api" time="0.012" classname="07"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: minScore=5 → только пятёрки" id="86281732-246f-4419-9ae9-8b43ff707f56" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="все score = 5" time="0.010" classname="07MinScore5"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: maxScore=3&amp;hasComment=true" id="bac10912-a646-4ea6-96ef-327ed7ce038a" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="score ≤ 3 и есть текст" time="0.011" classname="07MaxScore3AmpHasCommentTrue"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: пагинация size=2&amp;page=2" id="2d8133b2-5465-4ae2-832e-924bb6e7649d" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="page=2,size=2, не более 2 элементов" time="0.008" classname="07Size2AmpPage2"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: page за пределами → пустой список, не ошибка" id="dcf2623e-5ce2-40ca-9c07-bbe024a79fd7" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="200 и пусто" time="0.008" classname="07Page"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: size=101 → 400" id="d34845c0-8377-4490-be0a-eb5a075d95fd" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="07Size101400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.005" classname="07Size101400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="07Size101400"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: page=0 → 400" id="d4d7297f-8b8d-40a2-a59a-bba0f1228ff2" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 400" time="0.006" classname="07Page0400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.006" classname="07Page0400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.006" classname="07Page0400"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: minScore=0 → 400" id="e982e03f-2528-4aee-a7ef-38053e1f6dd1" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 400" time="0.006" classname="07MinScore0400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.006" classname="07MinScore0400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.006" classname="07MinScore0400"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Лента: minScore > maxScore → 400" id="74c9b8bc-ac2d-4ad4-8cea-8aea61a5f3e4" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 400" time="0.009" classname="07MinScoreMaxScore400"/>
+    <testcase name="код ошибки VALIDATION_ERROR" time="0.009" classname="07MinScoreMaxScore400"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.009" classname="07MinScoreMaxScore400"/>
+  </testsuite>
+  <testsuite name="07 Статистика и дашборд (сверка с отправленным) / Дашборд: продукт и его сервис видны, 30 дней, count = принятым" id="5f1f7b60-7b4c-428d-9b6e-35d91abdeb00" timestamp="2026-12-15T17:07:03.986Z" tests="6" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 200" time="0.010" classname="0730Count"/>
+    <testcase name="период рейтинга 30 дней" time="0.010" classname="0730Count"/>
+    <testcase name="наш продукт на дашборде" time="0.010" classname="0730Count"/>
+    <testcase name="рейтинг продукта за 30 дней = 12" time="0.010" classname="0730Count"/>
+    <testcase name="лампочка продукта unknown (мониторинг ещё молчит)" time="0.010" classname="0730Count"/>
+    <testcase name="сервисы вложены в продукт" time="0.010" classname="0730Count"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Без токена → 401" id="95277ea7-42ad-4e41-8afc-e90aefeefcc0" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 401" time="0.004" classname="08Push401"/>
+    <testcase name="код ошибки UNAUTHORIZED" time="0.004" classname="08Push401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="08Push401"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Неверный токен → 401" id="e982bcfc-53c7-4b60-9845-45f9b4ba3910" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 401" time="0.003" classname="08Push401"/>
+    <testcase name="код ошибки UNAUTHORIZED" time="0.003" classname="08Push401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.003" classname="08Push401"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Сессия админа не заменяет токен (нужен именно Bearer) → 401" id="9aa6605c-e4cb-4371-a0de-f2d8c601eda7" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="401" time="0.004" classname="08PushBearer401"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / STATUS_CHANGED UP → 202 accepted" id="54c76564-91b0-4037-a4b1-d608a1ae73fd" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 202" time="0.016" classname="08PushStatusChangedUp202Accepted"/>
+    <testcase name="result = accepted и event_id вернулся" time="0.016" classname="08PushStatusChangedUp202Accepted"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Дашборд: сервис UP, отклик 32 мс (31.5 → half-up)" id="466d0d9f-4766-4085-b99a-1df58181c309" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="отклик округлён half-up до 32 мс" time="0.017" classname="08PushUp32315HalfUp"/>
+    <testcase name="лампочка сервиса: up" time="0.017" classname="08PushUp32315HalfUp"/>
+    <testcase name="продукт остаётся unknown: у двух других сервисов данных нет (по контракту серая)" time="0.017" classname="08PushUp32315HalfUp"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Повтор того же события → 200 duplicate" id="e78e8dc4-18e1-423c-aaeb-4f748462990d" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 200" time="0.016" classname="08Push200Duplicate"/>
+    <testcase name="result = duplicate" time="0.016" classname="08Push200Duplicate"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Тот же event_id с другим содержимым → 409" id="e48796e7-d348-42f2-8124-20343a84a585" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 409" time="0.010" classname="08PushEventId409"/>
+    <testcase name="код CONFLICT" time="0.010" classname="08PushEventId409"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Старое DOWN (новый id) → 202, но состояние не перезаписано" id="81a76c3c-cc68-48f8-9b57-8e14e83354e3" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 202 (событие сохранено)" time="0.014" classname="08PushDownId202"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Дашборд после старого события: всё ещё UP" id="d6ef370b-09d7-4a5f-81ab-b2b33647597b" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="лампочка сервиса: up" time="0.013" classname="08PushUp"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Новое DOWN → лампочка сервиса и продукта red" id="20ef5b23-a8b2-4f16-a8a1-e98f0db8e74b" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 202" time="0.016" classname="08PushDownRed"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Дашборд: сервис DOWN; продукт down или degraded (если сервисов с UP нет — down)" id="24656a75-7e7c-4079-b87e-879064a33577" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="лампочка сервиса: down" time="0.011" classname="08PushDownDownDegradedUpDown"/>
+    <testcase name="лампочка продукта = down (известных UP нет)" time="0.011" classname="08PushDownDownDegradedUpDown"/>
+    <testcase name="текст ошибки мониторинга пользователю не показывается" time="0.011" classname="08PushDownDownDegradedUpDown"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / response_time_ms: null допустим → 202" id="41f06515-2d9a-4266-8a6b-79bdf74e9998" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.015">
+    <testcase name="HTTP 202" time="0.015" classname="08PushResponseTimeMsNull202"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Событие неизвестного ресурса → 202 (буферизуется до привязки)" id="af6f84e5-c6bf-45bd-9036-dfa824def5ed" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 202" time="0.010" classname="08Push202"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Нет обязательного поля (checked_at) → 400" id="3b0f6248-bc81-423a-9396-098b03bdd769" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="08PushCheckedAt400"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / status = DOWNN → 400" id="4c9cadf8-c118-418d-8100-8c9d57c63097" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="08PushStatusDownn400"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Без resource_name → 400" id="0fedf604-28cd-43d7-8b31-81f24e2cf99a" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 400" time="0.008" classname="08PushResourceName400"/>
+    <testcase name="Поле ошибки — resource_name" time="0.008" classname="08PushResourceName400"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / response_time_ms &lt; 0 → 400" id="6039d07b-be85-4ed9-89c7-7f3a3477966f" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 400" time="0.006" classname="08PushResponseTimeMsLt0400"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / event_id не UUID → 400" id="21b6f7f9-9295-4a4e-910e-d37d4dbec6a0" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="08PushEventIdUuid400"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / resource_id 256 символов → 400" id="6c3261e8-1e04-423b-95ee-a2a23e5ac210" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 400" time="0.004" classname="08PushResourceId256400"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / Тело больше 16 КБ → 400" id="e2fecaaf-0cac-4aa9-bfde-3cf7aba10520" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="08Push16400"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / [ИССЛЕДОВАТЕЛЬСКИЙ] checked_at в будущем (+1 сутки): принять нельзя или он не должен «залипнуть»" id="6d1c2210-7829-47fa-9ae4-056543839152" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="ожидаем 400 (будущая дата недопустима); 202 → смотрим следующий шаг" time="0.014" classname="08PushCheckedAt1"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / [ИССЛЕДОВАТЕЛЬСКИЙ] Затем настоящее DOWN для того же ресурса" id="cdb907ce-dd69-40d2-94f7-554f91e0fd14" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="HTTP 202" time="0.013" classname="08PushDown"/>
+  </testsuite>
+  <testsuite name="08 Мониторинг: приём событий (push) / [ИССЛЕДОВАТЕЛЬСКИЙ] Дашборд: реальное DOWN должно быть видно" id="f1dd2e57-06fb-4d92-bd47-9f2b0e6e0941" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="1" errors="0" time="0.008">
+    <testcase name="сервис с «будущим» UP не прячет реальное падение: ожидаем down" time="0.008" classname="08PushDown">
+      <failure type="AssertionFailure" message="expected 'up' to deeply equal 'down'">
+        <![CDATA[Failed 1 times.]]>
+        <![CDATA[Collection JSON ID: 15d4e2bc-3f1e-4112-b05a-605185cae0a3.]]>
+        <![CDATA[Collection name: ОКО ТПУ — API (QA).]]>
+        <![CDATA[Request name: 08 Мониторинг: приём событий (push) / [ИССЛЕДОВАТЕЛЬСКИЙ] Дашборд: реальное DOWN должно быть видно.]]>
+        <![CDATA[Test description: сервис с «будущим» UP не прячет реальное падение: ожидаем down.]]>
+        <![CDATA[Error message: expected 'up' to deeply equal 'down'.]]>
+        <![CDATA[Stacktrace: AssertionError: expected 'up' to deeply equal 'down'
+   at Object.eval sandbox-script.js:1:148).]]>
+      </failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / frame: публичный ключ → 200 HTML, no-store, CSP frame-ancestors" id="b4a79629-3167-49e1-ac29-0aba5a7f082d" timestamp="2026-12-15T17:07:03.986Z" tests="6" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200" time="0.006" classname="09Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="text/html" time="0.006" classname="09Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="Cache-Control: no-store" time="0.006" classname="09Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="frame-ancestors содержит сайты продукта" time="0.006" classname="09Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="script-src 'self' (нет unsafe-inline для скриптов)" time="0.006" classname="09Frame200HtmlNoStoreCspFrameAncestors"/>
+    <testcase name="в HTML нет секретного ключа" time="0.006" classname="09Frame200HtmlNoStoreCspFrameAncestors"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / frame: неверный ключ → 403" id="31327b33-c1ab-4176-a9f0-de037e20f7ad" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 403" time="0.007" classname="09Frame403"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / frame: секретный ключ → 403" id="7760ba33-c73a-451c-8994-68a8098ef1c9" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 403" time="0.006" classname="09Frame403"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / frame: без ключа → 403" id="b09b25b0-4b86-4125-8df2-8dbc103102ad" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 403" time="0.004" classname="09Frame403"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / frame: ключ в HTML не отражается XSS-ом (serviceId со скриптом)" id="a980b3a6-68d3-4bc6-8965-a5f258524cc1" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="в ответе нет неэкранированного &lt;script>alert(1)" time="0.007" classname="09FrameHtmlXssServiceId"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / config: публичный ключ → 200, no-store" id="6dac22da-99ab-46b7-92de-7d3e2d4afe23" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 200" time="0.008" classname="09Config200NoStore"/>
+    <testcase name="Cache-Control: no-store" time="0.008" classname="09Config200NoStore"/>
+    <testcase name="настройки из панели (вопрос, интервал 7, позиция bottom-left)" time="0.008" classname="09Config200NoStore"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / config: секретный ключ → 401" id="bbb7acc8-9262-4963-be54-ca796e85fa0d" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 401" time="0.008" classname="09Config401"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.008" classname="09Config401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="09Config401"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / config: без ключа → 401" id="25a9a31a-49a4-4689-b84a-dadc394ed784" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 401" time="0.005" classname="09Config401"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.005" classname="09Config401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="09Config401"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / Выключить виджет в настройках" id="9d7cd490-a669-48e8-b183-ff507a0b0d97" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 200" time="0.014" classname="09"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / config при выключенном виджете: enabled=false без остальных полей" id="20cc92bd-abde-40b1-a2ad-d2c0c3b9494c" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="enabled=false" time="0.010" classname="09ConfigEnabledFalse"/>
+    <testcase name="вопрос не отдаётся" time="0.010" classname="09ConfigEnabledFalse"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / Включить виджет обратно" id="f3125c79-1001-4d26-a98e-46869a8dffed" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 200" time="0.011" classname="09"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / Очистить сайты → frame-ancestors 'none'" id="1134b2c0-197e-45c5-9418-a6a40d8db05d" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.016">
+    <testcase name="HTTP 200" time="0.016" classname="09FrameAncestorsNone"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / frame при пустом списке сайтов: встраивать нельзя" id="c98e416b-9b65-4f9f-b244-83aeb233b9f4" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="frame-ancestors 'none'" time="0.008" classname="09Frame"/>
+  </testsuite>
+  <testsuite name="09 Виджет: публичные эндпоинты / Вернуть сайты" id="157b226e-fac2-488a-8451-2cb13d15369e" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.018">
+    <testcase name="HTTP 200" time="0.018" classname="09"/>
+  </testsuite>
+  <testsuite name="10 Перевыпуск и отзыв ключей: старый не работает сразу / Перевыпустить публичный ключ → 201, новый ключ другой" id="4ecede42-93fa-451f-88c5-6b65bc9d5d42" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.022">
+    <testcase name="HTTP 201" time="0.022" classname="10201"/>
+    <testcase name="новый ключ отличается от старого" time="0.022" classname="10201"/>
+  </testsuite>
+  <testsuite name="10 Перевыпуск и отзыв ключей: старый не работает сразу / Старый публичный ключ: config → 401 сразу" id="7c6e6c25-152d-421c-8e1c-296a25978b79" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 401" time="0.007" classname="10Config401"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.007" classname="10Config401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.007" classname="10Config401"/>
+  </testsuite>
+  <testsuite name="10 Перевыпуск и отзыв ключей: старый не работает сразу / Старый публичный ключ: frame → 403 сразу" id="05c418a4-aba5-441a-a0da-cd43c2162a25" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 403" time="0.005" classname="10Frame403"/>
+  </testsuite>
+  <testsuite name="10 Перевыпуск и отзыв ключей: старый не работает сразу / Новый публичный ключ работает" id="da98a927-a468-401f-a1d7-2a74fff7e7cc" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 200" time="0.009" classname="10"/>
+  </testsuite>
+  <testsuite name="10 Перевыпуск и отзыв ключей: старый не работает сразу / Список ключей: отозванные скрыты по умолчанию, видны с includeRevoked=true" id="0484da0d-19c3-4b3b-bb22-e726c0d357d6" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="есть отозванные ключи" time="0.010" classname="10IncludeRevokedTrue"/>
+    <testcase name="есть активные ключи" time="0.010" classname="10IncludeRevokedTrue"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Приостановить продукт → 200 paused" id="3ad5e251-8aa6-4be3-bfc6-efed0b4e198d" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 200" time="0.014" classname="11200Paused"/>
+    <testcase name="paused" time="0.014" classname="11200Paused"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / На паузе оценки не принимаются → 403 PRODUCT_INACTIVE" id="9e472632-cd8d-48de-b0e4-7db955827cec" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 403" time="0.004" classname="11403ProductInactive"/>
+    <testcase name="код ошибки PRODUCT_INACTIVE" time="0.004" classname="11403ProductInactive"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="11403ProductInactive"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / На паузе config: виджет выключен" id="791f944d-f83a-4a8a-aa78-4f8859fb3b99" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="enabled=false либо 403" time="0.003" classname="11Config"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Возобновить продукт → 200 active" id="5a3249b1-b594-4279-bfa0-b1d8ba578ffe" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="HTTP 200" time="0.011" classname="11200Active"/>
+    <testcase name="active" time="0.011" classname="11200Active"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / После возобновления оценки снова принимаются → 201" id="fa288f6d-1cef-4f71-b357-b1d2bc80997d" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="HTTP 201" time="0.014" classname="11201"/>
+    <testcase name="ответ {id} — число" time="0.014" classname="11201"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Архивировать продукт (админ) → 204" id="95ab4394-2a4b-42c6-8b3d-e82ff631d95f" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.018">
+    <testcase name="HTTP 204" time="0.018" classname="11204"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Повторная архивация → 204 (идемпотентно)" id="41127150-bd22-497c-8650-5a85016d095b" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 204" time="0.006" classname="11204"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Ключи архивного продукта отозваны: оценка → 401" id="e4fc3701-c2f8-452c-b245-da316e08901d" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 401" time="0.007" classname="11401"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.007" classname="11401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.007" classname="11401"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Публичный ключ архивного продукта: config → 401" id="9e1489e1-47ad-4bc8-a339-3b687dc18b1e" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 401" time="0.004" classname="11Config401"/>
+    <testcase name="код ошибки INVALID_KEY" time="0.004" classname="11Config401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="11Config401"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Архивный продукт читается, статус archived" id="f21e752b-abe2-4979-89ca-5211221ec366" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 200" time="0.008" classname="11Archived"/>
+    <testcase name="archived" time="0.008" classname="11Archived"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Статистика архивного продукта остаётся доступной" id="d4509c0a-c5df-4cc5-9974-2f8dabb3e812" timestamp="2026-12-15T17:07:03.986Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 200" time="0.008" classname="11"/>
+    <testcase name="данные сохранены (count > 0)" time="0.008" classname="11"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Выпуск ключа для архивного продукта → 409" id="99020f2c-ecf4-4e46-8792-97bef4e307ab" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 409" time="0.005" classname="11409"/>
+    <testcase name="код ошибки CONFLICT" time="0.005" classname="11409"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.005" classname="11409"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / Создание сервиса в архивном продукте → 409" id="49505cd0-91bf-447c-8a99-a8385efeed8a" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 409" time="0.008" classname="11409"/>
+    <testcase name="код ошибки CONFLICT" time="0.008" classname="11409"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.008" classname="11409"/>
+  </testsuite>
+  <testsuite name="11 Пауза и архивация / URL архивного продукта освобождается: можно создать новый с тем же URL" id="1834de14-b1ba-4345-830b-401805a6a743" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.022">
+    <testcase name="201: уникальность только среди неархивных" time="0.022" classname="11UrlUrl"/>
+  </testsuite>
+  <testsuite name="12 Уборка и выход / Архивировать XSS-продукт" id="f11d7adb-8589-4c78-9691-d7425ff3ce7a" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="HTTP 204" time="0.008" classname="12Xss"/>
+  </testsuite>
+  <testsuite name="12 Уборка и выход / Архивировать продукт с повторным URL" id="ac71dcbe-57e8-4812-a19e-1e273153854a" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.012">
+    <testcase name="HTTP 204" time="0.012" classname="12Url"/>
+  </testsuite>
+  <testsuite name="12 Уборка и выход / Выйти → 204" id="ff3c4214-57f4-4066-ab49-221454c468b0" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 204" time="0.003" classname="12204"/>
+  </testsuite>
+  <testsuite name="12 Уборка и выход / После выхода /auth/me → 401" id="55d8b92c-f95b-49f0-8103-6c94fdc7fdbc" timestamp="2026-12-15T17:07:03.986Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 401" time="0.004" classname="12AuthMe401"/>
+    <testcase name="код ошибки UNAUTHORIZED" time="0.004" classname="12AuthMe401"/>
+    <testcase name="в ответе нет стектрейса и SQL" time="0.004" classname="12AuthMe401"/>
+  </testsuite>
+  <testsuite name="12 Уборка и выход / После выхода прежний CSRF + старая сессия не работают для POST" id="24dcbf75-dcd0-4fee-9124-166c66e23d63" timestamp="2026-12-15T17:07:03.986Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="401 или 403" time="0.003" classname="12CsrfPost"/>
+  </testsuite>
+</testsuites>
