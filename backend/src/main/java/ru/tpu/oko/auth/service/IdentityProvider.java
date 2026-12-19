@@ -3,8 +3,8 @@ package ru.tpu.oko.auth.service;
 import java.net.URI;
 
 /**
- * Источник личности для входа в панель. Сейчас — заглушка (профиль dev), после выдачи доступа — SSO ТПУ
- * (oauth.tpu.ru, authorization code). Остальной код от реализации не зависит.
+ * Источник личности для входа в панель: заглушка в dev и SSO ТПУ в prod.
+ * Остальной код не зависит от реализации.
  */
 public interface IdentityProvider {
 

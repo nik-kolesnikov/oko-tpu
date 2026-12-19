@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Вход админа по паролю из окружения (OKO_ADMIN_LOGIN, OKO_ADMIN_PASSWORD), пока SSO ТПУ не подключён.
+ * Резервный вход админа по паролю из окружения (OKO_ADMIN_LOGIN, OKO_ADMIN_PASSWORD).
  * Это не заглушка dev-login: войти можно под одним логином и только с паролем. Работает в любом профиле, если обе
  * переменные заданы; по умолчанию выключен.
  *
