@@ -29,7 +29,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Вход админа по паролю, пока SSO ТПУ не подключён (см. {@link AdminPassword}). Серверная HTML-форма, а не экран SPA:
+ * Резервный вход админа по паролю (см. {@link AdminPassword}). Серверная HTML-форма, а не экран SPA:
  * панель по-прежнему начинает вход с /auth/login, а backend сам решает, куда отправить.
  *
  * <p>Логин и пароль не логируются. На неверный вход — 401 без уточнения, что именно неверно. Лимит попыток — с одного
@@ -132,7 +132,7 @@ public class PasswordLoginController {
                 </head>
                 <body style="font-family: system-ui, sans-serif; max-width: 380px; margin: 64px auto; padding: 0 16px">
                   <h1 style="font-size: 1.4rem">Вход администратора ОКО</h1>
-                  <p style="color: #555">Временный вход, пока не подключена единая авторизация ТПУ.</p>
+                  <p style="color: #555">Резервный вход администратора ОКО.</p>
                   %s
                   <form method="post" action="%s">
                     %s
